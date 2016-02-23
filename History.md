@@ -1,5 +1,6 @@
 ## Original setup
 It all started out with the original components from the graphite project.  We used a couple of machines to store metrics (carbon-cache.py) a bunch of our central machines for relaying the graphite metrics (carbon-relay.py) to the stores and Diamond on all of our machines to generate minutely stats.
+
 It became clear quickly that the infrastructure had some problems: missing values, and cpu cores being pegged, while plenty of free cpu cores were available.  Hence we figured we needed to use more cpu to allow for more metrics to be processed.
 
 ## haproxy
@@ -11,5 +12,7 @@ Since this sort of worked, but was close to useless, quickly the foundations for
 
 ## Features
 Over time, carbon-c-relay grew features and functionality.  After it could successfully send incoming metrics to multiple clusters using the consistent-hash algorithm as used by carbon-relay.py, it got two more hashing strategies for better load distribution, but also fail-over alike targets, suitable for larger environments where unavailability of machines shouldn't hurt the global flow.
+
 Next to these aggregations made their introduction into the product.  Initially only static aggregation rules were supported, with an optimiser to handle the tens of thousands of aggregation rules we produced (via a puppet template) efficiently.  Later, dynamic rules with back-matches were implemented making the aggregator a true replacement for carbon-aggregator.py.
+
 Also rewrites were introduced, to perform modifications to the input metrics, including case changes.
