@@ -26,3 +26,9 @@ Over time, carbon-c-relay grew a lot of options.  Here is a list of flags that c
 * -S
 
     Statistics sending interval.  The relay emits metrics about its own doing as `carbon.relays.<hostname>.`-metrics.  The frequency in which it does this is defined by this setting in seconds.
+* -B
+
+    Backlog for accepting connections.  This is a connection setting where the kernel keeps the number of connections without rejecting them without the relay picking them up.  In environments where a lot of connections per second are made to the relay (thousands) and also roughly at the same time, the thread in the relay that is handling new connections cannot possibly succeed in time for each new connection.  For this scenario it is nice when the backlog is large enough not to make those connections fail.  Note that connections should not have to wait long in this backlog, this is about microseconds.
+* -T
+
+    Connection timeout for outbound server connections.  In order to control how long the relay should wait before giving up on a connection to a server, use this value.  In general, a small (<1s) value here is good, since it means the relay can quickly determine a server is unreachable, and therefore start dropping metrics if the queue is full, instead of slowing down clients.  In some cases with WAN links it may be necessary to have a larger connection timeout though.
