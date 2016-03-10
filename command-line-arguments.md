@@ -32,3 +32,26 @@ Over time, carbon-c-relay grew a lot of options.  Here is a list of flags that c
 * -T
 
     Connection timeout for outbound server connections.  In order to control how long the relay should wait before giving up on a connection to a server, use this value.  In general, a small (<1s) value here is good, since it means the relay can quickly determine a server is unreachable, and therefore start dropping metrics if the queue is full, instead of slowing down clients.  In some cases with WAN links it may be necessary to have a larger connection timeout though.
+* -m
+
+    Disable cumulative metric statistics.  By default, the relay submits ever increasing values for its statistics.  This means to make sense of them, e.g. the `nonNegativeDerivative()` graphite function has to be used.  When this gives you extra trouble, enabling this flag will reset the counters each time the values are sent, such that no derivative function is necessary.
+* -c
+
+    The relays cleans up metrics because of a number of reasons.  One being that when stored as whisper files, their filename on disk better be sane, another that graphite-web cannot deal with certain characters in metric names.  This flag defines the characters next to numbers and letters that are allowed.  This way characters like `;` and `/` can be allowed which normally would be replaced with `_` because they would cause problems.
+* -d
+
+    Enable debug mode.  Like the option suggests, don't run this unless you're trying to debug what the relay is doing.  In debug mode, the relay will not send statistics to the graphite stream, but send them to stdout instead.  It also emits extra information while running, such as hash ring positions for consistent-hash clusters.  When combined with `-t` more elaborate information is displayed.  When combined with `-s`, an iostat like secondly statistics counters is printed.
+* -s
+
+    Enable submission mode.  In this mode, the relay does not produce any statistics.  As such the relay is transparent to the graphite stream, very suitable when used as smart buffer for submitting metrics from a local machine.  Because no statistics are produced, the most important about queue usage and drop rates are reported on stdout for easy reviewing in the logs.
+* -t
+
+    Enable configuration test mode.  The configuration can become complex or large, and regular expressions differ in syntax in each language.  Therefore, in this mode the relay accepts input from stdin, and will print for each input line the matches and actions the relay would take.  This includes the members of each consistent-hash cluster the metric would end up at.
+* -H
+
+    Override hostname used in statistics.  This can basically be anything, since it is only used in the creation of the statistics metrics.  It ends up in the metric here: `carbon.relays.<hostname>.`
+* -D
+
+    Daemonise.  The relay will fork into the background and detach from the controling terminal.
+* -P
+    Write PID of the relay to file.  This comes in handy when daemonised to signal the relay.
