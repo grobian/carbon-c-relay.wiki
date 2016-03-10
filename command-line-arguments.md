@@ -19,4 +19,10 @@ Over time, carbon-c-relay grew a lot of options.  Here is a list of flags that c
     Number of workers to use.  In the statistics metrics, called "dispatchers".  The dispatchers are the threads reading from incoming connections and performing the necessary (routing) steps on the metrics.  The idea is that more dispatchers can handle more connections at the same time.  In practice you might find you don't need that many to handle a large amount of connections.
 * -b
 
-    Batch size used when sending metrics to a server.
+    Batch size used when sending metrics to a server.  Each server target comes with an associated queue to detach clients sending metrics from the actual delivering to servers, see `-q`.  When reading from this queue, the batch size determines how many are read and attempted to be sent at a time.  A small setting here will introduce a relatively large overhead in fetching items from the queue, a large setting increases the memory usage of the relay somewhat.  Note that most of the overhead is in sending, which is still done metric one by one, so changing this setting may not cause any noticable change.
+* -q
+
+    Queue size associated to server targets.  For each individual server, the relay maintains a (delivery) queue.  This queue is fixed in size in order not to grow unbounded, risking too much resource (memory) consumption.  The size of the queue is fairly dependant on the environment the relay is used in.  The average throughput (metrics per second) per server, defines how long a server can be unreachable before metrics have to be dropped for a given queue size.  Also, the amount of disruptions that are normally seen, as well as the importance of the metrics obviously influences the size chosen (and hence memory allocated for) the queues.
+* -S
+
+    Statistics sending interval.  The relay emits metrics about its own doing as `carbon.relays.<hostname>.`-metrics.  The frequency in which it does this is defined by this setting in seconds.
